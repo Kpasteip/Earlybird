@@ -118,14 +118,15 @@
     .slider-track {
       touch-action: none;
       user-select: none;
+      cursor: grab;
+    }
+    .slider-track:active {
+      cursor: grabbing;
     }
     .slider-thumb {
       touch-action: none;
       user-select: none;
-      cursor: grab;
-    }
-    .slider-thumb:active {
-      cursor: grabbing;
+      pointer-events: none;
     }
 
     /* Range input styling */
@@ -762,7 +763,9 @@
 
       let isDragging = false;
       let startX = 0;
+      let startOffset = 0;
       let currentX = 0;
+      let didDrag = false;
 
       function getMaxTravel() {
         return Math.max(10, track.clientWidth - thumb.clientWidth - 8);
@@ -790,51 +793,58 @@
 
       function handlePointerDown(e) {
         isDragging = true;
-        thumb.style.transition = 'none';
-        if (fill) fill.style.transition = 'none';
-        startX = (e.touches ? e.touches[0].clientX : e.clientX) - currentX;
+        didDrag = false;
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const trackRect = track.getBoundingClientRect();
+
+        // Allow starting the drag from anywhere along the full slider bar
+        const grabPos = Math.max(0, Math.min(clientX - trackRect.left - thumb.clientWidth / 2, getMaxTravel()));
+        startX = clientX;
+        startOffset = grabPos;
+
+        thumb.style.transition = 'transform 0.1s ease-out';
+        if (fill) fill.style.transition = 'width 0.1s ease-out';
+        updatePosition(grabPos);
       }
 
       function handlePointerMove(e) {
         if (!isDragging) return;
         const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-        updatePosition(clientX - startX);
+        const deltaX = clientX - startX;
+        if (Math.abs(deltaX) > 4) {
+          didDrag = true;
+          thumb.style.transition = 'none';
+          if (fill) fill.style.transition = 'none';
+        }
+        updatePosition(startOffset + deltaX);
       }
 
-      function handlePointerUp() {
+      function handlePointerUp(e) {
         if (!isDragging) return;
         isDragging = false;
         const max = getMaxTravel();
-        if (currentX >= max * 0.72) {
+
+        // Complete if dragged past 65% of the bar, or if tapped near the right end
+        if (currentX >= max * 0.65 || (!didDrag && currentX >= max * 0.55)) {
+          thumb.style.transition = 'transform 0.16s ease-out';
+          if (fill) fill.style.transition = 'width 0.16s ease-out';
           updatePosition(max);
           setTimeout(() => {
             onComplete();
             resetSlider();
-          }, 140);
+          }, 160);
         } else {
           resetSlider();
         }
       }
 
-      thumb.addEventListener('mousedown', handlePointerDown);
+      track.addEventListener('mousedown', handlePointerDown);
       window.addEventListener('mousemove', handlePointerMove);
       window.addEventListener('mouseup', handlePointerUp);
 
-      thumb.addEventListener('touchstart', handlePointerDown, { passive: true });
+      track.addEventListener('touchstart', handlePointerDown, { passive: true });
       window.addEventListener('touchmove', handlePointerMove, { passive: true });
       window.addEventListener('touchend', handlePointerUp);
-
-      track.addEventListener('click', (e) => {
-        if (e.target === thumb || thumb.contains(e.target)) return;
-        const rect = track.getBoundingClientRect();
-        if (e.clientX - rect.left > rect.width * 0.45) {
-          updatePosition(getMaxTravel());
-          setTimeout(() => {
-            onComplete();
-            resetSlider();
-          }, 180);
-        }
-      });
     }
 
     function calculateSleepDuration(bedtime, wakeup) {
