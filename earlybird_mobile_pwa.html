@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#080b14" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Earlybird" />
+  <title>Earlybird</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --sat: env(safe-area-inset-top, 0px);
+      --sar: env(safe-area-inset-right, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+      --sal: env(safe-area-inset-left, 0px);
+    }
+
+    * {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: #080b14;
+      color: #f1f5f9;
+      overscroll-behavior: none;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Safe-area utility classes */
+    .pt-safe {
+      padding-top: calc(var(--sat) + 12px);
+    }
+    .pb-safe-nav {
+      padding-bottom: calc(var(--sab) + 10px);
+    }
+    .pb-safe-scroll {
+      padding-bottom: calc(var(--sab) + 88px);
+    }
+    .px-safe {
+      padding-left: calc(var(--sal) + 16px);
+      padding-right: calc(var(--sar) + 16px);
+    }
+
+    /* Subtle wake vibration on screen container */
+    @keyframes screenWakePulse {
+      0%, 100% { transform: translate(0, 0); }
+      25% { transform: translate(-1px, -0.5px); }
+      50% { transform: translate(1px, 0.5px); }
+      75% { transform: translate(-0.5px, 1px); }
+    }
+    .wake-screen-active {
+      animation: screenWakePulse 0.5s ease-in-out infinite;
+    }
+
+    /* Sleeping Zzz gentle float animations */
+    @keyframes floatZ1 {
+      0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.55; }
+      50% { transform: translate(4px, -6px) scale(1.08); opacity: 1; }
+    }
+    @keyframes floatZ2 {
+      0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.7; }
+      50% { transform: translate(6px, -8px) scale(1.1); opacity: 1; }
+    }
+    @keyframes floatZ3 {
+      0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.85; }
+      50% { transform: translate(8px, -10px) scale(1.12); opacity: 1; }
+    }
+    .z-anim-1 { animation: floatZ1 3.2s ease-in-out infinite; }
+    .z-anim-2 { animation: floatZ2 3.2s ease-in-out 0.6s infinite; }
+    .z-anim-3 { animation: floatZ3 3.2s ease-in-out 1.2s infinite; }
+
+    /* Pulsing "TIME TO WAKE UP!" glow */
+    @keyframes alarmPulseGlow {
+      0%, 100% {
+        box-shadow: 0 0 18px rgba(239, 68, 68, 0.35), inset 0 0 12px rgba(239, 68, 68, 0.25);
+        transform: scale(1);
+      }
+      50% {
+        box-shadow: 0 0 32px rgba(249, 115, 22, 0.65), inset 0 0 18px rgba(239, 68, 68, 0.4);
+        transform: scale(1.02);
+      }
+    }
+    .alarm-banner-pulse {
+      animation: alarmPulseGlow 1.3s ease-in-out infinite;
+    }
+
+    /* Equalizer bar animations */
+    @keyframes eqPulse1 { 0%, 100% { height: 28%; } 50% { height: 92%; } }
+    @keyframes eqPulse2 { 0%, 100% { height: 85%; } 40% { height: 22%; } 80% { height: 70%; } }
+    @keyframes eqPulse3 { 0%, 100% { height: 42%; } 35% { height: 96%; } 75% { height: 30%; } }
+    @keyframes eqPulse4 { 0%, 100% { height: 72%; } 55% { height: 26%; } }
+
+    .eq-playing .eq-bar-1 { animation: eqPulse1 0.85s ease-in-out infinite; }
+    .eq-playing .eq-bar-2 { animation: eqPulse2 0.65s ease-in-out infinite; }
+    .eq-playing .eq-bar-3 { animation: eqPulse3 0.95s ease-in-out infinite; }
+    .eq-playing .eq-bar-4 { animation: eqPulse4 0.75s ease-in-out infinite; }
+
+    /* Touch slider styling */
+    .slider-track {
+      touch-action: none;
+      user-select: none;
+    }
+    .slider-thumb {
+      touch-action: none;
+      user-select: none;
+      cursor: grab;
+    }
+    .slider-thumb:active {
+      cursor: grabbing;
+    }
+
+    /* Range input styling */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.24);
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #fbbf24;
+      margin-top: -5.5px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+    }
+
+    input[type="time"]::-webkit-calendar-picker-indicator {
+      filter: invert(0.85) sepia(0.2) saturate(2) hue-rotate(210deg);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div id="appRoot" class="relative w-full h-full flex flex-col bg-[#080b14] overflow-hidden">
+
+    <!-- Ambient Background Glows (Hidden during OLED sleep mode) -->
+    <div id="ambientGlows" class="pointer-events-none fixed inset-0 overflow-hidden transition-opacity duration-500">
+      <div class="absolute -top-24 -left-20 w-72 h-72 rounded-full bg-indigo-600/20 blur-3xl"></div>
+      <div class="absolute bottom-16 -right-16 w-64 h-64 rounded-full bg-teal-500/15 blur-3xl"></div>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- STATE 1 & 4: PORTRAIT PLANNER & RETRIEVED VIEW                     -->
+    <!-- ================================================================= -->
+    <main id="portraitView" class="relative z-10 flex-1 overflow-y-auto no-scrollbar px-safe pt-safe pb-safe-scroll space-y-4">
+
+      <!-- App Header -->
+      <header class="flex items-center justify-between pt-1">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-teal-400 via-indigo-500 to-purple-500 p-[1px] shadow-lg">
+            <div class="w-full h-full rounded-[15px] bg-[#0f1426] flex items-center justify-center">
+              <svg class="w-5 h-5 text-teal-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="4"/>
+                <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/>
+              </svg>
+            </div>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-lg font-bold tracking-tight text-white">Earlybird</h1>
+              <span id="retrievedBadge" class="hidden text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">Retrieved</span>
+            </div>
+            <p class="text-xs text-slate-400">Tue, Dec 8 • <span id="nextAlarmBadge" class="text-amber-300 font-medium">Alarm 07:00 AM</span></p>
+          </div>
+        </div>
+
+        <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1 rounded-full bg-teal-500/15 text-teal-300 border border-teal-400/25">
+          <span class="w-1.5 h-1.5 rounded-full bg-teal-400 animate-pulse"></span>
+          Bay Ready
+        </span>
+      </header>
+
+      <!-- CHARGING BAY DOCK SLIDER CARD -->
+      <section class="bg-gradient-to-r from-[#0e1b29] via-[#11192e] to-[#17162b] border border-teal-400/35 rounded-3xl p-4 shadow-xl">
+        <div class="flex items-center gap-2.5 mb-3">
+          <svg class="w-7 h-5 text-teal-300 shrink-0" viewBox="0 0 36 26" fill="none">
+            <rect x="2" y="4" width="5" height="18" rx="2.5" fill="#334155" stroke="#5eead4" stroke-width="1.4"/>
+            <rect x="29" y="4" width="5" height="18" rx="2.5" fill="#334155" stroke="#5eead4" stroke-width="1.4"/>
+            <rect x="8" y="6" width="20" height="12" rx="2.5" fill="#0f172a" stroke="#94a3b8" stroke-width="1.4"/>
+            <line x1="10" y1="21" x2="26" y2="21" stroke="#2dd4bf" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <div>
+            <h2 class="text-sm font-bold text-white">Bedtime Charging Bay</h2>
+            <p class="text-[11px] text-slate-400">Rotate to landscape in the bay and slide to arm</p>
+          </div>
+        </div>
+
+        <div id="dockSliderTrack" class="slider-track relative h-12 rounded-2xl bg-slate-950/90 border border-teal-500/30 p-1 flex items-center overflow-hidden">
+          <div id="dockSliderFill" class="absolute inset-y-0 left-0 w-12 bg-gradient-to-r from-teal-500/30 to-emerald-400/30 rounded-2xl pointer-events-none"></div>
+          <span class="w-full text-center pl-9 pr-3 text-xs font-semibold text-teal-200/95 tracking-tight pointer-events-none select-none">
+            Slide to Dock in Charging Bay →
+          </span>
+          <div id="dockSliderThumb" role="slider" aria-label="Slide to dock in charging bay" tabindex="0" class="slider-thumb relative z-10 w-10 h-10 rounded-xl bg-gradient-to-br from-teal-400 to-emerald-400 text-slate-950 flex items-center justify-center shadow-lg shadow-teal-500/30 shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7M5 5l7 7-7 7"/>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- WEEKLY WAKE-UP & SLEEP SCHEDULE -->
+      <section id="sectionSchedule" class="bg-slate-900/75 backdrop-blur-md border border-slate-800/90 rounded-3xl p-4 shadow-xl">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-xl bg-indigo-500/20 text-indigo-300 flex items-center justify-center">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+              </svg>
+            </div>
+            <div>
+              <h2 class="text-sm font-semibold text-white">Weekly Sleep Schedule</h2>
+              <p class="text-[11px] text-slate-400">Tap a day to edit bedtime & alarm</p>
+            </div>
+          </div>
+          <span id="weeklyAvgBadge" class="text-[11px] font-medium text-indigo-300 bg-indigo-500/15 px-2.5 py-1 rounded-full">
+            Avg 8h 05m
+          </span>
+        </div>
+
+        <div id="weekSelectorGrid" class="grid grid-cols-7 gap-1.5 mb-3"></div>
+
+        <div class="bg-[#0d1326] border border-slate-800/90 rounded-2xl p-3 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="flex items-center gap-2">
+                <span id="selectedDayName" class="text-sm font-semibold text-white">Tuesday</span>
+                <span id="selectedDayTag" class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300">Today</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-0.5">
+                Sleep Duration: <span id="selectedDurationText" class="text-emerald-400 font-semibold">8h 30m</span>
+              </p>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <span id="alarmStatusLabel" class="text-[11px] font-medium text-amber-300">Alarm On</span>
+              <button id="dayAlarmToggle" type="button" aria-label="Toggle day alarm" class="relative w-11 h-6 rounded-full bg-indigo-500 transition-colors duration-200">
+                <span id="dayAlarmKnob" class="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transform translate-x-5 transition-transform duration-200"></span>
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5">
+              <div class="text-[11px] text-indigo-300 font-medium mb-1">Bedtime</div>
+              <input id="bedtimeInput" type="time" value="22:30" class="w-full bg-transparent text-base font-bold text-white focus:outline-none" />
+            </div>
+
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2.5">
+              <div class="text-[11px] text-amber-300 font-medium mb-1">Wake Up</div>
+              <input id="wakeupInput" type="time" value="07:00" class="w-full bg-transparent text-base font-bold text-white focus:outline-none" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BEDTIME WIND-DOWN REMINDERS -->
+      <section class="bg-slate-900/75 backdrop-blur-md border border-slate-800/90 rounded-3xl p-4 shadow-xl">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-xl bg-purple-500/20 text-purple-300 flex items-center justify-center">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+              </svg>
+            </div>
+            <div>
+              <h2 class="text-sm font-semibold text-white">Bedtime Reminders</h2>
+              <p class="text-[11px] text-purple-300 font-medium">Tap lead-time pill to cycle minutes</p>
+            </div>
+          </div>
+        </div>
+        <div id="remindersList" class="space-y-2"></div>
+      </section>
+
+      <!-- WAKE-UP SONG PLAYER (WITH VOLUME & FADE-IN) -->
+      <section id="sectionMusic" class="bg-gradient-to-br from-[#161c38] via-[#12162b] to-[#1d162c] border border-indigo-500/25 rounded-3xl p-4 shadow-xl space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"/>
+              </svg>
+            </div>
+            <div>
+              <h2 class="text-sm font-semibold text-white">Wake-Up Song</h2>
+              <p class="text-[11px] text-slate-400">Earlybird speaker & chime preview</p>
+            </div>
+          </div>
+
+          <div id="equalizerContainer" class="flex items-end gap-[3px] h-4 w-5 px-0.5" aria-hidden="true">
+            <span class="eq-bar-1 w-1 h-1.5 bg-amber-400 rounded-full"></span>
+            <span class="eq-bar-2 w-1 h-3 bg-indigo-400 rounded-full"></span>
+            <span class="eq-bar-3 w-1 h-2 bg-purple-400 rounded-full"></span>
+            <span class="eq-bar-4 w-1 h-2.5 bg-amber-300 rounded-full"></span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3 bg-slate-950/60 border border-white/10 rounded-2xl p-3">
+          <div id="albumArtBox" class="w-12 h-12 rounded-xl shrink-0 shadow-md flex items-center justify-center bg-gradient-to-tr from-amber-500 via-rose-400 to-indigo-500">
+            <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"/>
+            </svg>
+          </div>
+
+          <div class="flex-1 min-w-0">
+            <p id="trackTitle" class="text-sm font-semibold text-white truncate">Golden Horizon</p>
+            <p id="trackArtist" class="text-xs text-slate-400 truncate">Earlybird Dawn • 432 Hz</p>
+          </div>
+
+          <button id="playPauseBtn" type="button" aria-label="Play or pause wake-up song" class="w-11 h-11 rounded-full bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-950 flex items-center justify-center shadow-lg transition-all shrink-0">
+            <svg id="playIcon" class="w-5 h-5 ml-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            <svg id="pauseIcon" class="w-5 h-5 hidden" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+          </button>
+        </div>
+
+        <div id="trackSelector" class="grid grid-cols-3 gap-1.5"></div>
+
+        <!-- Volume & Gentle Fade-In Controls -->
+        <div class="bg-slate-950/50 border border-white/5 rounded-2xl px-3 py-2.5 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2 flex-1 min-w-0">
+            <span class="text-[11px] font-medium text-slate-300 shrink-0">Vol</span>
+            <input id="volumeSlider" type="range" min="10" max="100" value="72" aria-label="Wake-up song volume" class="w-full" />
+            <span id="volumeLabel" class="text-[11px] font-semibold text-amber-300 w-8 text-right shrink-0">72%</span>
+          </div>
+
+          <button id="fadeInToggle" type="button" class="px-2.5 py-1 rounded-xl text-[11px] font-semibold border transition-colors shrink-0 bg-amber-400/15 border-amber-400/40 text-amber-200">
+            Fade-In: On
+          </button>
+        </div>
+      </section>
+
+      <!-- DAILY TO-DO LIST -->
+      <section id="sectionTodo" class="bg-slate-900/75 backdrop-blur-md border border-slate-800/90 rounded-3xl p-4 shadow-xl">
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+            </div>
+            <div>
+              <h2 class="text-sm font-semibold text-white">Today's To-Do List</h2>
+              <p class="text-[11px] text-slate-400">Appears when you wake up</p>
+            </div>
+          </div>
+          <span id="todoCounter" class="text-xs font-semibold text-emerald-300 bg-emerald-500/15 px-2.5 py-1 rounded-full">1/6 Done</span>
+        </div>
+
+        <form id="addTodoForm" class="flex items-center gap-2 my-2.5">
+          <input id="newTodoInput" type="text" placeholder="Add a task for today..." maxlength="60" class="flex-1 bg-[#0d1326] border border-slate-800 focus:border-indigo-400/60 rounded-xl px-3 py-2.5 text-xs text-white placeholder-slate-500 focus:outline-none" />
+          <button type="submit" class="px-3.5 py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 active:scale-95 text-white text-xs font-semibold shrink-0">+ Add</button>
+        </form>
+
+        <ul id="todoList" class="space-y-2"></ul>
+      </section>
+
+    </main>
+
+    <!-- ================================================================= -->
+    <!-- STATE 2: LANDSCAPE DOCKED & SLEEPING SCREEN (OLED SLEEP FACE)     -->
+    <!-- ================================================================= -->
+    <main id="landscapeSleepView" class="hidden relative z-10 flex-1 bg-black px-safe pt-safe pb-safe-nav flex flex-col justify-between select-none">
+
+      <!-- Top Row: Bedtime Clock & Charging Bay Status -->
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <div id="sleepClockDisplay" class="text-4xl sm:text-6xl font-bold tracking-tight text-white leading-none">10:30</div>
+          <p class="text-xs sm:text-sm text-slate-400 font-medium mt-1">
+            Tue, Dec 8 • Alarm <span id="sleepTargetWakeText" class="text-teal-300">07:00 AM</span>
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-teal-500/15 border border-teal-400/35 text-teal-300 text-xs font-semibold">
+            <span class="w-2 h-2 rounded-full bg-teal-400 animate-pulse"></span>
+            Charging in Bay
+          </span>
+
+          <button id="triggerWakeUpBtn" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 active:scale-95 text-slate-950 text-xs font-bold shadow-lg shadow-amber-500/25 transition-all">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <span>Simulate Wake-Up</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Center Row: Sleeping Eyes & Floating Z z Z -->
+      <div class="relative flex items-center justify-center my-auto py-2">
+        <div class="flex items-center gap-12 sm:gap-16">
+          <svg class="w-20 h-12 sm:w-24 sm:h-14 text-white" viewBox="0 0 100 55" fill="none">
+            <path d="M10 12 C 15 48, 85 48, 90 12" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>
+          </svg>
+          <svg class="w-20 h-12 sm:w-24 sm:h-14 text-white" viewBox="0 0 100 55" fill="none">
+            <path d="M10 12 C 15 48, 85 48, 90 12" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <div class="absolute right-8 sm:right-24 -top-4 flex flex-col items-end text-white font-bold pointer-events-none">
+          <span class="text-2xl sm:text-3xl z-anim-3">Z</span>
+          <span class="text-lg sm:text-xl mr-5 -mt-1 text-slate-300 z-anim-2">z</span>
+          <span class="text-sm sm:text-base mr-9 -mt-0.5 text-slate-400 z-anim-1">Z</span>
+        </div>
+      </div>
+
+      <!-- Bottom Row: Slide to Retrieve Early -->
+      <div class="flex items-center justify-between gap-3">
+        <div id="earlyUndockTrack" class="slider-track relative flex-1 max-w-sm h-10 rounded-full bg-zinc-900 border border-zinc-800 p-1 flex items-center overflow-hidden">
+          <div id="earlyUndockFill" class="absolute inset-y-0 left-0 w-8 bg-teal-500/25 rounded-full pointer-events-none"></div>
+          <span class="w-full text-center pl-7 pr-3 text-xs font-medium text-zinc-300 pointer-events-none select-none">Slide to Retrieve Phone →</span>
+          <div id="earlyUndockThumb" class="slider-thumb relative z-10 w-8 h-8 rounded-full bg-zinc-700 hover:bg-zinc-600 text-white flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+            </svg>
+          </div>
+        </div>
+        <span class="text-xs text-zinc-500 hidden sm:inline">Earlybird Dock • Sleep Mode</span>
+      </div>
+
+    </main>
+
+    <!-- ================================================================= -->
+    <!-- STATE 3: LANDSCAPE WAKE-UP ACTIVE (ALARM + MUSIC + 2-COL TO-DO)   -->
+    <!-- ================================================================= -->
+    <main id="landscapeWakeView" class="hidden relative z-10 flex-1 bg-[#09090d] px-safe pt-safe pb-safe-nav flex flex-col justify-between overflow-hidden">
+
+      <!-- Top Bar: Sub-Tab Switcher + Active Alarm Indicator -->
+      <div class="flex items-center justify-between gap-2 pb-2 border-b border-white/10 shrink-0">
+        <div class="flex items-center gap-1.5 bg-zinc-900/90 p-1 rounded-full border border-white/10">
+          <button id="wakeTabAlarmBtn" type="button" class="px-3.5 py-1 rounded-full text-xs font-bold bg-gradient-to-r from-red-500 to-orange-500 text-white shadow transition-all">
+            Alarm & Music
+          </button>
+          <button id="wakeTabTodoBtn" type="button" class="px-3.5 py-1 rounded-full text-xs font-semibold text-slate-300 hover:text-white flex items-center gap-1.5 transition-all">
+            <span>To-Do List</span>
+            <span id="wakeTabTodoBadge" class="px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">5</span>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-1.5 text-xs font-semibold text-orange-300 bg-orange-500/15 border border-orange-400/30 px-3 py-1 rounded-full">
+          <span class="w-2 h-2 rounded-full bg-red-500 animate-ping"></span>
+          <span>Wake-Up Active</span>
+        </div>
+      </div>
+
+      <!-- SUB-VIEW 3A: ALARM & WAKE-UP MUSIC -->
+      <div id="wakeSubViewAlarmMusic" class="flex-1 grid grid-cols-1 sm:grid-cols-12 gap-3.5 items-center py-2 overflow-y-auto no-scrollbar">
+
+        <!-- Alarm Clock & Pulsing Banner -->
+        <div class="sm:col-span-6 h-full flex flex-col items-center justify-center bg-zinc-950/90 border border-red-500/25 rounded-3xl p-4 text-center">
+          <div class="flex items-center gap-2.5">
+            <svg class="w-9 h-9 text-red-500 animate-bounce" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="12" cy="13" r="8"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4l2 2M5 3L2 6m20 0l-3-3"/>
+            </svg>
+            <div class="flex items-baseline gap-1.5">
+              <span id="wakeAlarmTime" class="text-4xl sm:text-5xl font-extrabold tracking-tight text-white">07:00</span>
+              <span id="wakeAlarmAmPm" class="text-base font-bold text-slate-200">AM</span>
+            </div>
+          </div>
+
+          <div class="text-[11px] font-bold uppercase tracking-widest text-amber-400 mt-1">
+            🔔 ALARM
+          </div>
+
+          <div class="alarm-banner-pulse mt-3 w-full max-w-[280px] py-2.5 px-3 rounded-2xl bg-gradient-to-r from-red-950/90 via-red-900/80 to-orange-950/90 border border-red-500/60 text-white font-extrabold text-xs sm:text-sm tracking-wide">
+            ((( TIME TO WAKE UP! )))
+          </div>
+        </div>
+
+        <!-- Wake-Up Song Player -->
+        <div class="sm:col-span-6 h-full flex flex-col justify-between bg-zinc-950/90 border border-white/10 rounded-3xl p-4">
+          <div class="flex flex-col items-center text-center">
+            <div class="w-12 h-12 rounded-2xl bg-zinc-800 border border-white/10 flex items-center justify-center shadow-inner mb-1.5">
+              <svg class="w-6 h-6 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"/>
+              </svg>
+            </div>
+            <p id="wakeSongTitle" class="text-sm font-bold text-white leading-tight">Golden Horizon</p>
+            <p id="wakeSongArtist" class="text-[11px] text-slate-400">Earlybird Dawn • 432 Hz</p>
+          </div>
+
+          <div class="my-2">
+            <div class="w-full h-1 bg-zinc-800 rounded-full overflow-hidden">
+              <div id="wakeMusicProgress" class="w-1/3 h-full bg-amber-400 rounded-full transition-all duration-500"></div>
+            </div>
+            <div class="flex justify-between text-[10px] text-zinc-500 mt-1">
+              <span>1:04</span>
+              <span>-2:16</span>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-center gap-6">
+            <button id="wakePrevBtn" type="button" aria-label="Previous song" class="text-slate-300 hover:text-white transition-colors p-1">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+            </button>
+            <button id="wakePlayPauseBtn" type="button" aria-label="Play or pause song" class="w-11 h-11 rounded-full bg-white text-zinc-950 hover:bg-slate-200 flex items-center justify-center shadow-md transition-transform active:scale-95">
+              <svg id="wakePlayIcon" class="w-5 h-5 ml-0.5 hidden" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+              <svg id="wakePauseIcon" class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+            </button>
+            <button id="wakeNextBtn" type="button" aria-label="Next song" class="text-slate-300 hover:text-white transition-colors p-1">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-VIEW 3B: 2-COLUMN LANDSCAPE TO-DO LIST -->
+      <div id="wakeSubViewTodo" class="hidden flex-1 flex flex-col justify-between py-2 overflow-hidden">
+        <div class="flex items-center justify-between mb-2 shrink-0">
+          <div>
+            <h3 class="text-base font-bold text-white leading-tight">To-Do List</h3>
+            <p class="text-xs text-slate-400">Today • Tue, Dec 8</p>
+          </div>
+          <form id="wakeAddTodoForm" class="flex items-center gap-1.5">
+            <input id="wakeNewTodoInput" type="text" placeholder="New task..." maxlength="50" class="bg-zinc-900 border border-zinc-700 rounded-xl px-3 py-1.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-teal-400 w-40 sm:w-56" />
+            <button type="submit" class="px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white font-bold text-xs">+</button>
+          </form>
+        </div>
+
+        <div id="landscapeTwoColTodoGrid" class="flex-1 overflow-y-auto no-scrollbar grid grid-cols-1 sm:grid-cols-2 gap-2 content-start"></div>
+      </div>
+
+      <!-- MANDATORY RETRIEVAL SLIDER -->
+      <div class="pt-2 shrink-0">
+        <div id="retrieveSliderTrack" class="slider-track relative h-12 rounded-2xl bg-zinc-900/95 border border-emerald-400/40 p-1 flex items-center overflow-hidden shadow-lg">
+          <div id="retrieveSliderFill" class="absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-emerald-500/35 to-teal-400/35 rounded-xl pointer-events-none"></div>
+          <span class="w-full text-center pl-9 pr-3 text-xs font-bold text-emerald-200 tracking-tight pointer-events-none select-none">
+            Slide to Retrieve Phone & Stop Alarm →
+          </span>
+          <div id="retrieveSliderThumb" role="slider" aria-label="Slide to retrieve phone and stop alarm" tabindex="0" class="slider-thumb relative z-10 w-10 h-10 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-300 text-slate-950 flex items-center justify-center shadow-md shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- BOTTOM NAVIGATION BAR (Portrait Mode Only) -->
+    <nav id="portraitBottomNav" class="fixed bottom-0 inset-x-0 z-30 bg-[#080b14]/92 backdrop-blur-xl border-t border-slate-800/80 pt-2.5 pb-safe-nav px-safe">
+      <div class="flex items-center justify-around text-[11px] font-medium max-w-md mx-auto">
+        <button type="button" data-scroll-target="top" class="nav-btn flex flex-col items-center gap-1 text-teal-300">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+          </svg>
+          <span>Schedule</span>
+        </button>
+        <button type="button" data-scroll-target="music" class="nav-btn flex flex-col items-center gap-1 text-slate-400 hover:text-slate-200">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"/>
+          </svg>
+          <span>Wake Song</span>
+        </button>
+        <button type="button" data-scroll-target="todo" class="nav-btn flex flex-col items-center gap-1 text-slate-400 hover:text-slate-200">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
+          </svg>
+          <span>To-Do</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Toast Feedback Pill -->
+    <div id="toastBanner" class="pointer-events-none opacity-0 translate-y-2 transition-all duration-300 fixed bottom-24 left-1/2 -translate-x-1/2 z-50 bg-slate-800/95 border border-teal-400/40 text-slate-100 text-xs font-semibold px-4 py-2 rounded-full shadow-2xl whitespace-nowrap">
+      Synced
+    </div>
+
+  </div>
+
+  <script>
+    /**
+     * Earlybird Mobile PWA State
+     * appMode: 'portrait' | 'landscape-sleep' | 'landscape-wake'
+     */
+    const state = {
+      appMode: 'portrait',
+      wasRetrieved: false,
+      wakeSubTab: 'alarm-music',
+      selectedDayIndex: 1,
+      weeklySchedule: [
+        { short: 'Mon', name: 'Monday', bedtime: '22:30', wakeup: '07:00', alarmOn: true },
+        { short: 'Tue', name: 'Tuesday', bedtime: '22:30', wakeup: '07:00', alarmOn: true, isToday: true },
+        { short: 'Wed', name: 'Wednesday', bedtime: '22:45', wakeup: '06:45', alarmOn: true },
+        { short: 'Thu', name: 'Thursday', bedtime: '22:30', wakeup: '07:00', alarmOn: true },
+        { short: 'Fri', name: 'Friday', bedtime: '23:30', wakeup: '07:30', alarmOn: true },
+        { short: 'Sat', name: 'Saturday', bedtime: '00:15', wakeup: '08:30', alarmOn: false },
+        { short: 'Sun', name: 'Sunday', bedtime: '22:30', wakeup: '07:00', alarmOn: true }
+      ],
+      reminders: [
+        {
+          id: 'rem-1',
+          leadMinutes: 30,
+          title: 'Put phone in Earlybird charging bay',
+          subtitle: 'Landscape dock arms wake-up alarm & music',
+          enabled: true
+        },
+        {
+          id: 'rem-2',
+          leadMinutes: 45,
+          title: 'Dim bedroom lights & wind down',
+          subtitle: 'Prepare for restful sleep cycle',
+          enabled: true
+        }
+      ],
+      tracks: [
+        {
+          id: 'golden-horizon',
+          title: 'Golden Horizon',
+          artist: 'Earlybird Dawn • 432 Hz',
+          notes: [261.63, 329.63, 392.00, 493.88, 523.25],
+          tempoMs: 620
+        },
+        {
+          id: 'misty-cedar',
+          title: 'Misty Cedar',
+          artist: 'Nordic Morning • Binaural',
+          notes: [293.66, 349.23, 440.00, 523.25, 659.25],
+          tempoMs: 560
+        },
+        {
+          id: 'velvet-tide',
+          title: 'Velvet Tide',
+          artist: 'Sunrise Chimes • 528 Hz',
+          notes: [220.00, 261.63, 329.63, 392.00, 440.00],
+          tempoMs: 700
+        }
+      ],
+      selectedTrackIndex: 0,
+      isPlaying: false,
+      volume: 0.72,
+      fadeInEnabled: true,
+      todos: [
+        { id: 1, text: 'Morning workout', done: false },
+        { id: 2, text: 'Buy groceries', done: true },
+        { id: 3, text: 'Finish project draft', done: false },
+        { id: 4, text: 'Call mom', done: false },
+        { id: 5, text: 'Walk the dog', done: false },
+        { id: 6, text: 'Read for 30 mins', done: false }
+      ]
+    };
+
+    function setAppMode(newMode) {
+      state.appMode = newMode;
+
+      const root = document.getElementById('appRoot');
+      const portraitView = document.getElementById('portraitView');
+      const bottomNav = document.getElementById('portraitBottomNav');
+      const sleepView = document.getElementById('landscapeSleepView');
+      const wakeView = document.getElementById('landscapeWakeView');
+      const ambientGlows = document.getElementById('ambientGlows');
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
+
+      const activeDay = state.weeklySchedule[state.selectedDayIndex];
+      const wakeFormatted = format12Hour(activeDay.wakeup);
+      const [wTime, wAmPm] = wakeFormatted.split(' ');
+
+      root.classList.remove('wake-screen-active');
+
+      if (newMode === 'portrait') {
+        sleepView.classList.add('hidden');
+        wakeView.classList.add('hidden');
+        portraitView.classList.remove('hidden');
+        bottomNav.classList.remove('hidden');
+        ambientGlows.classList.remove('opacity-0');
+        if (themeMeta) themeMeta.setAttribute('content', '#080b14');
+
+        if (state.isPlaying) {
+          stopWakeUpAudio(true);
+        }
+
+        if (state.wasRetrieved) {
+          document.getElementById('retrievedBadge').classList.remove('hidden');
+        }
+
+        renderTodos();
+      } else if (newMode === 'landscape-sleep') {
+        portraitView.classList.add('hidden');
+        bottomNav.classList.add('hidden');
+        wakeView.classList.add('hidden');
+        sleepView.classList.remove('hidden');
+        ambientGlows.classList.add('opacity-0');
+        if (themeMeta) themeMeta.setAttribute('content', '#000000');
+
+        if (state.isPlaying) {
+          stopWakeUpAudio(true);
+        }
+
+        document.getElementById('sleepClockDisplay').textContent = format12Hour(activeDay.bedtime).split(' ')[0];
+        document.getElementById('sleepTargetWakeText').textContent = wakeFormatted;
+        showToast('Docked in Charging Bay • Sleep Mode');
+      } else if (newMode === 'landscape-wake') {
+        portraitView.classList.add('hidden');
+        bottomNav.classList.add('hidden');
+        sleepView.classList.add('hidden');
+        wakeView.classList.remove('hidden');
+        ambientGlows.classList.remove('opacity-0');
+        root.classList.add('wake-screen-active');
+        if (themeMeta) themeMeta.setAttribute('content', '#09090d');
+
+        document.getElementById('wakeAlarmTime').textContent = wTime;
+        document.getElementById('wakeAlarmAmPm').textContent = wAmPm;
+
+        setWakeSubTab('alarm-music');
+        startWakeUpAudio();
+        renderTodos();
+        showToast('Time to Wake Up!');
+      }
+    }
+
+    function setWakeSubTab(tabName) {
+      state.wakeSubTab = tabName;
+      const alarmBtn = document.getElementById('wakeTabAlarmBtn');
+      const todoBtn = document.getElementById('wakeTabTodoBtn');
+      const alarmView = document.getElementById('wakeSubViewAlarmMusic');
+      const todoView = document.getElementById('wakeSubViewTodo');
+
+      if (tabName === 'alarm-music') {
+        alarmBtn.className = 'px-3.5 py-1 rounded-full text-xs font-bold bg-gradient-to-r from-red-500 to-orange-500 text-white shadow transition-all';
+        todoBtn.className = 'px-3.5 py-1 rounded-full text-xs font-semibold text-slate-300 hover:text-white flex items-center gap-1.5 transition-all';
+        alarmView.classList.remove('hidden');
+        todoView.classList.add('hidden');
+      } else {
+        todoBtn.className = 'px-3.5 py-1 rounded-full text-xs font-bold bg-emerald-500 text-slate-950 shadow flex items-center gap-1.5 transition-all';
+        alarmBtn.className = 'px-3.5 py-1 rounded-full text-xs font-semibold text-slate-300 hover:text-white transition-all';
+        alarmView.classList.add('hidden');
+        todoView.classList.remove('hidden');
+        renderTodos();
+      }
+    }
+
+    function initSwipeSlider({ trackId, thumbId, fillId, onComplete }) {
+      const track = document.getElementById(trackId);
+      const thumb = document.getElementById(thumbId);
+      const fill = document.getElementById(fillId);
+
+      let isDragging = false;
+      let startX = 0;
+      let currentX = 0;
+
+      function getMaxTravel() {
+        return Math.max(10, track.clientWidth - thumb.clientWidth - 8);
+      }
+
+      function updatePosition(x) {
+        const max = getMaxTravel();
+        const clamped = Math.max(0, Math.min(x, max));
+        currentX = clamped;
+        thumb.style.transform = `translateX(${clamped}px)`;
+        if (fill) {
+          fill.style.width = `${clamped + thumb.clientWidth}px`;
+        }
+      }
+
+      function resetSlider() {
+        thumb.style.transition = 'transform 0.35s cubic-bezier(0.22, 1, 0.36, 1)';
+        if (fill) fill.style.transition = 'width 0.35s cubic-bezier(0.22, 1, 0.36, 1)';
+        updatePosition(0);
+        setTimeout(() => {
+          thumb.style.transition = '';
+          if (fill) fill.style.transition = '';
+        }, 360);
+      }
+
+      function handlePointerDown(e) {
+        isDragging = true;
+        thumb.style.transition = 'none';
+        if (fill) fill.style.transition = 'none';
+        startX = (e.touches ? e.touches[0].clientX : e.clientX) - currentX;
+      }
+
+      function handlePointerMove(e) {
+        if (!isDragging) return;
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        updatePosition(clientX - startX);
+      }
+
+      function handlePointerUp() {
+        if (!isDragging) return;
+        isDragging = false;
+        const max = getMaxTravel();
+        if (currentX >= max * 0.72) {
+          updatePosition(max);
+          setTimeout(() => {
+            onComplete();
+            resetSlider();
+          }, 140);
+        } else {
+          resetSlider();
+        }
+      }
+
+      thumb.addEventListener('mousedown', handlePointerDown);
+      window.addEventListener('mousemove', handlePointerMove);
+      window.addEventListener('mouseup', handlePointerUp);
+
+      thumb.addEventListener('touchstart', handlePointerDown, { passive: true });
+      window.addEventListener('touchmove', handlePointerMove, { passive: true });
+      window.addEventListener('touchend', handlePointerUp);
+
+      track.addEventListener('click', (e) => {
+        if (e.target === thumb || thumb.contains(e.target)) return;
+        const rect = track.getBoundingClientRect();
+        if (e.clientX - rect.left > rect.width * 0.45) {
+          updatePosition(getMaxTravel());
+          setTimeout(() => {
+            onComplete();
+            resetSlider();
+          }, 180);
+        }
+      });
+    }
+
+    function calculateSleepDuration(bedtime, wakeup) {
+      const [bH, bM] = bedtime.split(':').map(Number);
+      const [wH, wM] = wakeup.split(':').map(Number);
+      let diff = (wH * 60 + wM) - (bH * 60 + bM);
+      if (diff <= 0) diff += 24 * 60;
+      const hours = Math.floor(diff / 60);
+      const mins = diff % 60;
+      return {
+        totalMinutes: diff,
+        formatted: `${hours}h ${mins.toString().padStart(2, '0')}m`
+      };
+    }
+
+    function format12Hour(time24) {
+      const [h, m] = time24.split(':').map(Number);
+      const suffix = h >= 12 ? 'PM' : 'AM';
+      const hour12 = h % 12 === 0 ? 12 : h % 12;
+      return `${hour12.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')} ${suffix}`;
+    }
+
+    let toastTimeout = null;
+    function showToast(message) {
+      const toast = document.getElementById('toastBanner');
+      toast.textContent = message;
+      toast.classList.remove('opacity-0', 'translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', 'translate-y-2');
+      }, 2200);
+    }
+
+    function renderSchedule() {
+      const grid = document.getElementById('weekSelectorGrid');
+      grid.innerHTML = '';
+      let totalMinutesAllWeek = 0;
+
+      state.weeklySchedule.forEach((day, idx) => {
+        const { totalMinutes } = calculateSleepDuration(day.bedtime, day.wakeup);
+        totalMinutesAllWeek += totalMinutes;
+        const heightPct = Math.min(100, Math.max(35, Math.round((totalMinutes / 600) * 100)));
+        const isSelected = idx === state.selectedDayIndex;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `flex flex-col items-center justify-between py-1.5 px-1 rounded-2xl border transition-all ${
+          isSelected
+            ? 'bg-indigo-500/20 border-indigo-400/60 shadow-md scale-[1.03]'
+            : 'bg-slate-950/50 border-slate-800/80'
+        }`;
+
+        btn.innerHTML = `
+          <span class="text-[10px] font-semibold ${isSelected ? 'text-white' : 'text-slate-400'}">${day.short}</span>
+          <div class="w-2.5 h-10 bg-slate-800/90 rounded-full my-1 flex items-end overflow-hidden p-[1px]">
+            <div class="w-full rounded-full ${
+              day.alarmOn
+                ? isSelected ? 'bg-gradient-to-t from-indigo-400 to-teal-300' : 'bg-indigo-400/70'
+                : 'bg-slate-600'
+            }" style="height: ${heightPct}%;"></div>
+          </div>
+          <span class="w-1.5 h-1.5 rounded-full ${day.alarmOn ? 'bg-amber-400' : 'bg-slate-700'}"></span>
+        `;
+
+        btn.addEventListener('click', () => {
+          state.selectedDayIndex = idx;
+          renderSchedule();
+        });
+        grid.appendChild(btn);
+      });
+
+      const avgMins = Math.round(totalMinutesAllWeek / 7);
+      document.getElementById('weeklyAvgBadge').textContent = `Avg ${Math.floor(avgMins / 60)}h ${(avgMins % 60).toString().padStart(2, '0')}m`;
+
+      const activeDay = state.weeklySchedule[state.selectedDayIndex];
+      const { formatted } = calculateSleepDuration(activeDay.bedtime, activeDay.wakeup);
+
+      document.getElementById('selectedDayName').textContent = activeDay.name;
+      document.getElementById('selectedDayTag').classList.toggle('hidden', !activeDay.isToday);
+      document.getElementById('selectedDurationText').textContent = formatted;
+      document.getElementById('bedtimeInput').value = activeDay.bedtime;
+      document.getElementById('wakeupInput').value = activeDay.wakeup;
+
+      const toggleBtn = document.getElementById('dayAlarmToggle');
+      const toggleKnob = document.getElementById('dayAlarmKnob');
+      const statusLabel = document.getElementById('alarmStatusLabel');
+
+      if (activeDay.alarmOn) {
+        toggleBtn.classList.replace('bg-slate-700', 'bg-indigo-500');
+        toggleKnob.classList.add('translate-x-5');
+        statusLabel.textContent = 'Alarm On';
+        statusLabel.className = 'text-[11px] font-medium text-amber-300';
+      } else {
+        toggleBtn.classList.replace('bg-indigo-500', 'bg-slate-700');
+        toggleKnob.classList.remove('translate-x-5');
+        statusLabel.textContent = 'Alarm Off';
+        statusLabel.className = 'text-[11px] font-medium text-slate-400';
+      }
+
+      document.getElementById('nextAlarmBadge').textContent = activeDay.alarmOn
+        ? `Alarm ${format12Hour(activeDay.wakeup)}`
+        : 'Alarm Off';
+    }
+
+    function renderReminders() {
+      const container = document.getElementById('remindersList');
+      container.innerHTML = '';
+      const leadOptions = [15, 30, 45, 60];
+
+      state.reminders.forEach(rem => {
+        const card = document.createElement('div');
+        card.className = `flex items-center justify-between gap-2.5 p-2.5 rounded-2xl border transition-all ${
+          rem.enabled ? 'bg-[#0d1326] border-purple-500/25' : 'bg-slate-950/40 border-slate-800/70 opacity-65'
+        }`;
+
+        card.innerHTML = `
+          <div class="min-w-0 flex-1">
+            <button type="button" data-lead-id="${rem.id}" class="lead-pill text-[10px] font-semibold px-2 py-0.5 rounded-md bg-purple-500/20 text-purple-300 mb-0.5">
+              ${rem.leadMinutes}m before bed ↻
+            </button>
+            <p class="text-xs font-semibold text-slate-100 truncate">${rem.title}</p>
+            <p class="text-[10px] text-slate-400 truncate">${rem.subtitle}</p>
+          </div>
+          <button type="button" data-toggle-id="${rem.id}" aria-label="Toggle reminder" class="rem-toggle relative shrink-0 w-10 h-[22px] rounded-full transition-colors ${
+            rem.enabled ? 'bg-purple-500' : 'bg-slate-700'
+          }">
+            <span class="absolute top-[2px] left-[2px] w-[18px] h-[18px] rounded-full bg-white shadow transform transition-transform ${
+              rem.enabled ? 'translate-x-[18px]' : ''
+            }"></span>
+          </button>
+        `;
+        container.appendChild(card);
+      });
+
+      container.querySelectorAll('.lead-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = state.reminders.find(r => r.id === btn.getAttribute('data-lead-id'));
+          if (item) {
+            item.leadMinutes = leadOptions[(leadOptions.indexOf(item.leadMinutes) + 1) % leadOptions.length];
+            renderReminders();
+          }
+        });
+      });
+
+      container.querySelectorAll('.rem-toggle').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = state.reminders.find(r => r.id === btn.getAttribute('data-toggle-id'));
+          if (item) {
+            item.enabled = !item.enabled;
+            renderReminders();
+          }
+        });
+      });
+    }
+
+    let audioCtx = null;
+    let melodyTimer = null;
+    let noteStep = 0;
+
+    function initAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playGentleChimeNote(freq, durationSec = 1.5, stepIdx = 0) {
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const subOsc = audioCtx.createOscillator();
+      const gainNode = audioCtx.createGain();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+
+      subOsc.type = 'triangle';
+      subOsc.frequency.setValueAtTime(freq * 2, now);
+
+      const subGain = audioCtx.createGain();
+      subGain.gain.setValueAtTime(0.08, now);
+
+      // Gentle 6-note fade-in ramp when enabled
+      const fadeScale = state.fadeInEnabled ? Math.min(1, (stepIdx + 1) / 6) : 1;
+      const peakGain = Math.max(0.01, state.volume * 0.24 * fadeScale);
+
+      gainNode.gain.setValueAtTime(0.0001, now);
+      gainNode.gain.exponentialRampToValueAtTime(peakGain, now + 0.12);
+      gainNode.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
+
+      osc.connect(gainNode);
+      subOsc.connect(subGain);
+      subGain.connect(gainNode);
+      gainNode.connect(audioCtx.destination);
+
+      osc.start(now);
+      subOsc.start(now);
+      osc.stop(now + durationSec + 0.05);
+      subOsc.stop(now + durationSec + 0.05);
+    }
+
+    function startWakeUpAudio() {
+      try {
+        initAudioContext();
+        stopWakeUpAudio(false);
+        state.isPlaying = true;
+        noteStep = 0;
+
+        const track = state.tracks[state.selectedTrackIndex];
+        const triggerNote = () => {
+          if (!state.isPlaying) return;
+          const freq = track.notes[noteStep % track.notes.length];
+          playGentleChimeNote(freq, 1.6, noteStep);
+          noteStep++;
+        };
+
+        triggerNote();
+        melodyTimer = setInterval(triggerNote, track.tempoMs);
+        updateAudioUI();
+      } catch (err) {
+        console.error('Audio playback error:', err);
+      }
+    }
+
+    function stopWakeUpAudio(updateUI = true) {
+      state.isPlaying = false;
+      if (melodyTimer) {
+        clearInterval(melodyTimer);
+        melodyTimer = null;
+      }
+      if (updateUI) updateAudioUI();
+    }
+
+    function updateAudioUI() {
+      const track = state.tracks[state.selectedTrackIndex];
+      document.getElementById('trackTitle').textContent = track.title;
+      document.getElementById('trackArtist').textContent = track.artist;
+      document.getElementById('wakeSongTitle').textContent = track.title;
+      document.getElementById('wakeSongArtist').textContent = track.artist;
+
+      const playIcon = document.getElementById('playIcon');
+      const pauseIcon = document.getElementById('pauseIcon');
+      const wPlayIcon = document.getElementById('wakePlayIcon');
+      const wPauseIcon = document.getElementById('wakePauseIcon');
+      const eq = document.getElementById('equalizerContainer');
+
+      if (state.isPlaying) {
+        playIcon.classList.add('hidden');
+        pauseIcon.classList.remove('hidden');
+        wPlayIcon.classList.add('hidden');
+        wPauseIcon.classList.remove('hidden');
+        eq.classList.add('eq-playing');
+      } else {
+        playIcon.classList.remove('hidden');
+        pauseIcon.classList.add('hidden');
+        wPlayIcon.classList.remove('hidden');
+        wPauseIcon.classList.add('hidden');
+        eq.classList.remove('eq-playing');
+      }
+
+      const selector = document.getElementById('trackSelector');
+      selector.innerHTML = '';
+      state.tracks.forEach((t, idx) => {
+        const active = idx === state.selectedTrackIndex;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `px-2 py-1.5 rounded-xl text-[11px] font-medium truncate border transition-all ${
+          active
+            ? 'bg-amber-400/20 border-amber-400/50 text-amber-200'
+            : 'bg-slate-950/50 border-slate-800 text-slate-400'
+        }`;
+        btn.textContent = t.title;
+        btn.addEventListener('click', () => {
+          state.selectedTrackIndex = idx;
+          if (state.isPlaying) startWakeUpAudio();
+          else updateAudioUI();
+        });
+        selector.appendChild(btn);
+      });
+    }
+
+    function renderTodos() {
+      const portraitList = document.getElementById('todoList');
+      const twoColGrid = document.getElementById('landscapeTwoColTodoGrid');
+      portraitList.innerHTML = '';
+      twoColGrid.innerHTML = '';
+
+      const doneCount = state.todos.filter(t => t.done).length;
+      const totalCount = state.todos.length;
+      const remainingCount = totalCount - doneCount;
+
+      document.getElementById('todoCounter').textContent = `${doneCount}/${totalCount} Done`;
+      document.getElementById('wakeTabTodoBadge').textContent = remainingCount;
+
+      state.todos.forEach(todo => {
+        const li = document.createElement('li');
+        li.className = `flex items-center justify-between gap-2.5 p-2.5 rounded-2xl border transition-all ${
+          todo.done ? 'bg-slate-950/40 border-slate-800/60' : 'bg-[#0d1326] border-slate-800'
+        }`;
+
+        li.innerHTML = `
+          <button type="button" data-check-id="${todo.id}" class="todo-check flex items-center gap-2.5 flex-1 min-w-0 text-left">
+            <span class="w-5 h-5 rounded-full flex items-center justify-center shrink-0 border transition-colors ${
+              todo.done ? 'bg-teal-500 border-teal-400 text-slate-950' : 'border-slate-600 bg-slate-900'
+            }">
+              ${todo.done ? '<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
+            </span>
+            <span class="text-xs font-medium truncate ${todo.done ? 'line-through text-slate-500' : 'text-slate-100'}">${todo.text}</span>
+          </button>
+          <button type="button" data-del-id="${todo.id}" aria-label="Delete task" class="todo-del p-1.5 text-slate-500 hover:text-rose-400">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        `;
+        portraitList.appendChild(li);
+
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.setAttribute('data-check-id', todo.id);
+        card.className = `todo-check flex items-center gap-2.5 px-3 py-2.5 rounded-2xl border text-left transition-all ${
+          todo.done
+            ? 'bg-zinc-900/60 border-zinc-800/80'
+            : 'bg-zinc-900 border-zinc-800 hover:border-teal-400/40'
+        }`;
+
+        card.innerHTML = `
+          <span class="w-5 h-5 rounded-full flex items-center justify-center shrink-0 border transition-colors ${
+            todo.done ? 'bg-teal-400 border-teal-300 text-zinc-950' : 'border-zinc-600 bg-zinc-950'
+          }">
+            ${todo.done ? '<svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
+          </span>
+          <span class="text-xs font-medium truncate ${todo.done ? 'line-through text-zinc-500' : 'text-zinc-100'}">${todo.text}</span>
+        `;
+        twoColGrid.appendChild(card);
+      });
+
+      document.querySelectorAll('.todo-check').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = Number(btn.getAttribute('data-check-id'));
+          const item = state.todos.find(t => t.id === id);
+          if (item) {
+            item.done = !item.done;
+            renderTodos();
+          }
+        });
+      });
+
+      document.querySelectorAll('.todo-del').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = Number(btn.getAttribute('data-del-id'));
+          state.todos = state.todos.filter(t => t.id !== id);
+          renderTodos();
+        });
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderSchedule();
+      renderReminders();
+      updateAudioUI();
+      renderTodos();
+
+      // Portrait -> Landscape Docked Sleep Mode
+      initSwipeSlider({
+        trackId: 'dockSliderTrack',
+        thumbId: 'dockSliderThumb',
+        fillId: 'dockSliderFill',
+        onComplete: () => {
+          state.wasRetrieved = false;
+          setAppMode('landscape-sleep');
+        }
+      });
+
+      // Landscape Sleep -> Early Retrieve to Portrait
+      initSwipeSlider({
+        trackId: 'earlyUndockTrack',
+        thumbId: 'earlyUndockThumb',
+        fillId: 'earlyUndockFill',
+        onComplete: () => {
+          setAppMode('portrait');
+          showToast('Phone retrieved from charging bay');
+        }
+      });
+
+      // Landscape Wake-Up -> Retrieve & Return to Portrait
+      initSwipeSlider({
+        trackId: 'retrieveSliderTrack',
+        thumbId: 'retrieveSliderThumb',
+        fillId: 'retrieveSliderFill',
+        onComplete: () => {
+          state.wasRetrieved = true;
+          setAppMode('portrait');
+          showToast('Phone retrieved • Good morning!');
+        }
+      });
+
+      document.getElementById('triggerWakeUpBtn').addEventListener('click', () => {
+        setAppMode('landscape-wake');
+      });
+
+      document.getElementById('wakeTabAlarmBtn').addEventListener('click', () => setWakeSubTab('alarm-music'));
+      document.getElementById('wakeTabTodoBtn').addEventListener('click', () => setWakeSubTab('todo'));
+
+      document.getElementById('dayAlarmToggle').addEventListener('click', () => {
+        const day = state.weeklySchedule[state.selectedDayIndex];
+        day.alarmOn = !day.alarmOn;
+        renderSchedule();
+      });
+
+      document.getElementById('bedtimeInput').addEventListener('change', (e) => {
+        if (!e.target.value) return;
+        state.weeklySchedule[state.selectedDayIndex].bedtime = e.target.value;
+        renderSchedule();
+      });
+
+      document.getElementById('wakeupInput').addEventListener('change', (e) => {
+        if (!e.target.value) return;
+        state.weeklySchedule[state.selectedDayIndex].wakeup = e.target.value;
+        renderSchedule();
+      });
+
+      document.getElementById('playPauseBtn').addEventListener('click', () => {
+        state.isPlaying ? stopWakeUpAudio(true) : startWakeUpAudio();
+      });
+
+      document.getElementById('wakePlayPauseBtn').addEventListener('click', () => {
+        state.isPlaying ? stopWakeUpAudio(true) : startWakeUpAudio();
+      });
+
+      document.getElementById('wakeNextBtn').addEventListener('click', () => {
+        state.selectedTrackIndex = (state.selectedTrackIndex + 1) % state.tracks.length;
+        state.isPlaying ? startWakeUpAudio() : updateAudioUI();
+      });
+
+      document.getElementById('wakePrevBtn').addEventListener('click', () => {
+        state.selectedTrackIndex = (state.selectedTrackIndex - 1 + state.tracks.length) % state.tracks.length;
+        state.isPlaying ? startWakeUpAudio() : updateAudioUI();
+      });
+
+      document.getElementById('volumeSlider').addEventListener('input', (e) => {
+        const pct = Number(e.target.value);
+        state.volume = pct / 100;
+        document.getElementById('volumeLabel').textContent = `${pct}%`;
+      });
+
+      document.getElementById('fadeInToggle').addEventListener('click', (e) => {
+        state.fadeInEnabled = !state.fadeInEnabled;
+        const btn = e.currentTarget;
+        if (state.fadeInEnabled) {
+          btn.textContent = 'Fade-In: On';
+          btn.className = 'px-2.5 py-1 rounded-xl text-[11px] font-semibold border transition-colors shrink-0 bg-amber-400/15 border-amber-400/40 text-amber-200';
+        } else {
+          btn.textContent = 'Fade-In: Off';
+          btn.className = 'px-2.5 py-1 rounded-xl text-[11px] font-semibold border transition-colors shrink-0 bg-slate-800 border-slate-700 text-slate-400';
+        }
+      });
+
+      document.getElementById('addTodoForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('newTodoInput');
+        const text = input.value.trim();
+        if (!text) return;
+        state.todos.push({ id: Date.now(), text, done: false });
+        input.value = '';
+        renderTodos();
+      });
+
+      document.getElementById('wakeAddTodoForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('wakeNewTodoInput');
+        const text = input.value.trim();
+        if (!text) return;
+        state.todos.push({ id: Date.now(), text, done: false });
+        input.value = '';
+        renderTodos();
+      });
+
+      const scrollContainer = document.getElementById('portraitView');
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.nav-btn').forEach(b => {
+            b.classList.remove('text-teal-300');
+            b.classList.add('text-slate-400');
+          });
+          btn.classList.replace('text-slate-400', 'text-teal-300');
+
+          const target = btn.getAttribute('data-scroll-target');
+          if (target === 'top') scrollContainer.scrollTo({ top: 0, behavior: 'smooth' });
+          else if (target === 'music') {
+            document.getElementById('sectionMusic').scrollIntoView({ behavior: 'smooth', block: 'center' });
+          } else if (target === 'todo') {
+            document.getElementById('sectionTodo').scrollIntoView({ behavior: 'smooth', block: 'end' });
+          }
+        });
+      });
+    });
+  </script>
+</body>
+</html>
